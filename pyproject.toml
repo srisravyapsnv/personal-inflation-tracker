@@ -1,0 +1,9 @@
+[project]
+name = "personal-inflation-tracker"
+version = "0.1.0"
+description = "Local grocery receipt processing and personal inflation analytics"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
