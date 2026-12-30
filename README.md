@@ -1,6 +1,6 @@
 # Personal Inflation Tracker
 
-A local grocery receipt workspace intended to grow into a personal price and inflation dashboard. Day 1 provides image upload, preprocessing and Tesseract text extraction. Structured receipts, storage, analytics and US CPI comparison are planned milestones.
+A local grocery receipt workspace intended to grow into a personal price and inflation dashboard. The current version supports image upload, local OCR, editable receipt review and SQLite history. Analytics and US CPI comparison are planned milestones.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ python -m pip install -r requirements-dev.txt
 python -m streamlit run app.py
 ```
 
-Upload a PNG or JPEG up to 10 MB and select **Extract text**. The interface shows the original and prepared image and an editable text preview. Use a synthetic receipt when demonstrating the application. Text edits currently last for the active session and are not saved to a database.
+Upload a PNG or JPEG up to 10 MB and select **Extract text**. The interface shows the original and prepared image and an editable text preview. Use a synthetic receipt when demonstrating the application. Edit the extracted text, select **Prepare receipt review**, and confirm the store, purchase date and item details before saving. Use **Enter receipt manually** for receipts without OCR. Saved receipts appear in **History**.
 
 ## Tests
 
@@ -31,14 +31,15 @@ The real OCR test runs when Tesseract is available and is skipped otherwise. Oth
 ## Architecture
 
 ```text
-Streamlit upload → image decoding → grayscale / threshold → Tesseract → text preview
+Streamlit upload → image decoding → grayscale / threshold → Tesseract
+    → editable text → receipt parser → review → SQLite → history
 ```
 
 The UI lives in `app.py`. Image preparation and OCR live in `src/inflation_tracker/ocr/` and can be tested independently. See [architecture notes](docs/architecture.md).
 
 ## Data handling and limitations
 
-OCR runs on the machine hosting Streamlit. This milestone does not persist receipts or provide accounts. Image quality, handwriting, skew and complex receipt layouts can reduce accuracy. The preview may contain errors and should be checked against the receipt. The application is intended for local use.
+OCR runs on the machine hosting Streamlit. Reviewed receipts are stored in `data/receipts.sqlite3` on the host machine. The application has no accounts and is intended for a single local user. Image quality, handwriting, skew and complex receipt layouts can reduce accuracy. The preview may contain errors and should be checked against the receipt. The application is intended for local use.
 
 ## Roadmap
 
@@ -47,3 +48,9 @@ OCR runs on the machine hosting Streamlit. This milestone does not persist recei
 3. Unit-normalized prices, fixed-basket inflation and official US CPI
 4. Dashboard, filters and CSV export
 5. Testing, documentation and release preparation
+
+## Receipt parsing and storage
+
+The parser recognizes decimal line totals, common quantity formats and weights in kg, g, lb, oz, l and ml. It recognizes ISO and US month/day/year dates. A plain price line defaults to one item. Missing dates default to today in the review form and must be checked. The current workflow assumes USD and decimal points. Complex layouts, discounts and tax allocation require manual review.
+
+The database stores reviewed line totals and quantities as decimal text. Duplicate detection compares store, date and item contents, ignoring item order and category. Two genuine purchases with identical contents on the same date can therefore be flagged as duplicates.
