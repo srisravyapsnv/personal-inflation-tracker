@@ -8,6 +8,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
+from inflation_tracker.dashboard_ui import dashboard
 from inflation_tracker.ocr.extraction import ExtractionError, extract_text
 from inflation_tracker.ocr.preprocessing import ImageError, decode_image, preprocess_image
 from inflation_tracker.parsing.receipt_parser import ReceiptDraft, parse_receipt
@@ -26,9 +27,11 @@ st.markdown(
 )
 st.markdown('<div class="eyebrow">PERSONAL FINANCE / RECEIPT WORKSPACE</div>', unsafe_allow_html=True)
 st.title("Personal Inflation Tracker")
-st.write("Turn grocery receipts into text for your personal price history.")
+st.write("Track grocery prices and compare your personal basket with US CPI.")
 st.divider()
-workspace, history = st.tabs(["Receipt workspace", "History"])
+overview, workspace, history = st.tabs(["Dashboard", "Receipt workspace", "History"])
+with overview:
+    dashboard()
 with workspace:
     st.subheader("Upload a receipt")
     st.caption("Choose a clear PNG or JPEG image, up to 10 MB. Processing runs locally.")
