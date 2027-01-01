@@ -10,10 +10,10 @@ Separating image preparation from extraction allows deterministic unit tests wit
 
 The parser produces a receipt draft with optional date, item quantities, totals and unparsed lines. The review form requires confirmation before creating validated receipt models. A repository protocol separates the UI from SQLite persistence. Receipt and item rows are saved together, and a content fingerprint identifies likely duplicates.
 
-## Planned boundaries
+## Days 3 and 4
 
-Analytics will compare compatible unit prices using a fixed baseline basket and disclose missing observations. The BLS integration will supply explicitly labeled US CPI observations for comparable periods. These components are planned and are not implemented in Day 1.
+The analytics module compares compatible monthly unit prices using a fixed baseline basket and reports coverage. The BLS client retrieves US food-at-home CPI for matching months. The dashboard renders spending, product history, category contributions and comparisons from stored receipts. See [methodology](methodology.md).
 
 ## Trade-offs
 
-Global thresholding is simple and reproducible but can perform poorly on uneven lighting. OCR uses a single-block page segmentation mode, which may miss complex layouts. Manual review and improved preprocessing are future work.
+Global thresholding is simple and reproducible but can perform poorly on uneven lighting. OCR uses a single-block page segmentation mode, which may miss complex layouts. More advanced preprocessing remains future work.
